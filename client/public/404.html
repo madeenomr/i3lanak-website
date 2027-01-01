@@ -9,7 +9,7 @@
         var route = path.indexOf(base) === 0 ? path.slice(base.length) : path;
         if (!route || route === "/") route = "/";
         try { sessionStorage.setItem("i3lanak-spa-path", route + window.location.search + window.location.hash); } catch (_) {}
-        window.location.replace(base + "/");
+        window.location.replace(base + "/?__spa=" + Date.now());
       })();
     </script>
     <noscript>يرجى تفعيل JavaScript لفتح الموقع.</noscript>
