@@ -1,0 +1,38 @@
+import { brand } from "@shared/brand.config";
+import { useEffect } from "react";
+import { Link } from "wouter";
+import { Plate } from "@/components/CardArt";
+
+// Hosting answers this path with HTTP 404 while still serving the app.
+const NOT_FOUND_PATH = "/404";
+
+// Render for unknown routes and for items the server confirmed missing (e.g. `/work/:slug`).
+// The redirect is irreversible: never render while loading, on other errors, or before auth resolves.
+export default function NotFound() {
+  useEffect(() => {
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.appendChild(robots);
+    // Full-page navigation: a client-side route change sends no request, so no 404 status.
+    if (window.location.pathname.replace(/\/$/, "") !== NOT_FOUND_PATH) {
+      window.location.replace(NOT_FOUND_PATH);
+    }
+    return () => robots.remove();
+  }, []);
+
+  return (
+    <div className="cobalt-field grain flex min-h-screen items-center justify-center px-5 py-16">
+      <div className="paper-card card-mustard relative z-10 w-full max-w-[520px] p-7 text-navy md:p-10">
+        <div className="h-[110px] w-[120px]">
+          <Plate kind="grid" color="mustard" className="h-full w-full" />
+        </div>
+        <h1 className="display mt-8 text-[36px] md:text-[48px]">Page not found</h1>
+        <p className="mt-3 text-[18px] md:text-[20px]">This link doesn't lead to any of {brand.shortName}'s pages.</p>
+        <Link href="/" className="btn btn-cobalt mt-8 w-full">
+          Back to {brand.name}
+        </Link>
+      </div>
+    </div>
+  );
+}
