@@ -1,41 +1,20 @@
-import { MotionConfig } from "framer-motion";
-import { Route, Switch } from "wouter";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Route, Router, Switch } from "wouter";
+import Home from "@/pages/Home";
+import ProductDetail from "@/pages/ProductDetail";
+import AdminPage from "@/pages/admin/AdminPage";
 import NotFound from "@/pages/NotFound";
-import ErrorBoundary from "./components/ErrorBoundary";
-import { ThemeProvider } from "./contexts/ThemeContext";
-import AdminPage from "./pages/admin/AdminPage";
-import Home from "./pages/Home";
-import ProjectPage from "./pages/ProjectPage";
-import RequestStatus from "./pages/RequestStatus";
 
-function Router() {
+const routerBase = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+
+export default function App() {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/work/:slug" component={ProjectPage} />
-      <Route path="/r/:token" component={RequestStatus} />
-      <Route path="/admin" component={AdminPage} />
-      <Route path="/404" component={NotFound} />
-      <Route component={NotFound} />
-    </Switch>
+    <Router base={routerBase}>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/product/:slug" component={ProductDetail} />
+        <Route path="/admin" component={AdminPage} />
+        <Route component={NotFound} />
+      </Switch>
+    </Router>
   );
 }
-
-function App() {
-  return (
-    <ErrorBoundary>
-      <ThemeProvider defaultTheme="light">
-        <MotionConfig reducedMotion="user">
-          <TooltipProvider>
-            <Toaster position="top-center" />
-            <Router />
-          </TooltipProvider>
-        </MotionConfig>
-      </ThemeProvider>
-    </ErrorBoundary>
-  );
-}
-
-export default App;

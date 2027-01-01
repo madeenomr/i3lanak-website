@@ -1,425 +1,290 @@
-import { brand, mailtoLink } from "@shared/brand.config";
-import type { CategoryId } from "@shared/brand.config";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Check, Download, Mail } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "wouter";
-import CallButton from "@/components/CallButton";
-import CallDialog from "@/components/CallDialog";
-import CallRequestForm from "@/components/CallRequestForm";
-import HeroFan, { FAN_DESKTOP, FAN_MOBILE } from "@/components/HeroFan";
-import OpenToWorkPill, { useSiteStatus } from "@/components/OpenToWorkPill";
-import ProjectTile from "@/components/ProjectTile";
-import SiteFooter from "@/components/SiteFooter";
-import SiteNav from "@/components/SiteNav";
-import { useMediaQuery, useMyCall } from "@/lib/hooks";
-import { localSlot } from "@/lib/time";
-import { trpc } from "@/lib/trpc";
-import type { ProjectItem } from "@/lib/types";
-import { useFitScale } from "@/lib/useFitScale";
+import { ArrowDown, ArrowLeft, ArrowUpLeft, Bot, Check, ChevronDown, Clapperboard, Code2, ExternalLink, Globe2, Image, Megaphone, MessageCircle, Smartphone, Sparkles, Video } from "lucide-react";
+import { siteConfig } from "@shared/site-config";
+import { defaultPackages, defaultWork, loadPackages, loadProducts, loadWork, productUrl, publicImageUrl, serviceOptions, type PackageItem, type ProductItem, type WorkItem } from "@/lib/catalog";
 
-type Filter = CategoryId | "all";
+const serviceIcons = [Globe2, Smartphone, Bot, Clapperboard, Megaphone];
+const serviceKeys = ["websites", "apps", "telegram", "design", "marketing"] as const;
+const filters = [
+  { id: "all", label: "كل الأعمال" },
+  { id: "website", label: "المتاجر الإلكترونية" },
+  { id: "3d", label: "ثلاثي الأبعاد" },
+];
 
-const portraitShadow =
-  "drop-shadow(14px 15px 15px rgba(13,33,125,.3)) drop-shadow(-2px 0 1px rgba(162,190,255,.38))";
+function WhatsAppLink({ children, className = "", message = "مرحباً، أود الاستفسار عن خدمات إعلانك." }: { children: React.ReactNode; className?: string; message?: string }) {
+  const href = `${siteConfig.contact.whatsappHref}?text=${encodeURIComponent(message)}`;
+  return <a className={className} href={href} target="_blank" rel="noreferrer">{children}</a>;
+}
 
-const delay = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties;
-
-function HeroChips({
-  cats,
-  value,
-  onChange,
-  mobile,
-}: {
-  cats: { id: CategoryId; label: string }[];
-  value: CategoryId;
-  onChange: (c: CategoryId) => void;
-  mobile?: boolean;
-}) {
+function Header() {
   return (
-    <div
-      role="group"
-      aria-label="Project type"
-      className={mobile ? "grid gap-2" : "flex justify-center gap-2.5"}
-      style={
-        mobile
-          ? { gridTemplateColumns: cats.length === 3 ? "1.1fr 1.35fr .75fr" : `repeat(${cats.length}, 1fr)` }
-          : undefined
-      }
-    >
-      {cats.map(c => {
-        const on = c.id === value;
-        return (
-          <button
-            key={c.id}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onChange(c.id)}
-            className={`chip chip-hero ${mobile ? "px-2" : ""}`}
-          >
-            {c.label}
-            {on && <Check className="size-[18px] shrink-0" strokeWidth={2.6} aria-hidden="true" />}
-          </button>
-        );
-      })}
+    <header className="site-header wrap">
+      <a className="wordmark" href="#home" aria-label="إعلانك — الرئيسية">
+        <span className="wordmark-ar">إعلانك</span>
+        <span className="wordmark-en">I3LANAK <i>MARKETING</i></span>
+      </a>
+      <nav className="main-nav" aria-label="التنقل الرئيسي">
+        <a href="#services">الخدمات</a>
+        <a href="#packages">الباقات</a>
+        <a href="#work">أعمالنا</a>
+        <a href="#contact">تواصل معنا</a>
+      </nav>
+      <WhatsAppLink className="button button-small button-orange">اطلب الآن <ArrowUpLeft size={17} aria-hidden="true" /></WhatsAppLink>
+    </header>
+  );
+}
+
+function HeroArt() {
+  return (
+    <div className="hero-art" aria-label="تصميم توضيحي تجريبي لهوية رقمية" role="img">
+      <div className="art-orbit art-orbit-one" />
+      <div className="art-orbit art-orbit-two" />
+      <div className="hero-sticker"><Sparkles size={16} /> أفكار تتحول إلى أثر</div>
+      <div className="mockup-board">
+        <div className="mockup-top"><span /><span /><span /><b>i3lanak.digital</b></div>
+        <div className="mockup-content">
+          <div className="mockup-copy"><small>حلول رقمية لنمو أعمالك</small><strong>إبدأ<br />من هنا.</strong><span className="mockup-cta">استكشف الحلول <ArrowLeft size={13} /></span></div>
+          <div className="mockup-shape"><div className="shape-sun" /><div className="shape-block" /><div className="shape-line" /></div>
+        </div>
+        <div className="mockup-foot"><span>تصميم</span><span>برمجة</span><span>تسويق</span><span>2026</span></div>
+      </div>
+      <div className="art-note note-orange"><Code2 size={15} /> تصميم بفكرة</div>
+      <div className="art-note note-cream"><span className="tiny-dot" /> حضور واضح</div>
+      <span className="art-number" aria-hidden="true">01</span>
     </div>
   );
 }
 
-function Headline({ className = "" }: { className?: string }) {
+function Hero() {
   return (
-    <h1 className={`display ${className}`}>
-      {brand.heroHeadline.map((line, i) => (
-        <span key={line} className="rise-in block whitespace-nowrap" style={delay(0.12 + i * 0.08)}>
-          {line}
-        </span>
-      ))}
-    </h1>
-  );
-}
-
-type HeroProps = {
-  cards: ProjectItem[];
-  cats: { id: CategoryId; label: string }[];
-  category: CategoryId;
-  onPick: (c: CategoryId) => void;
-  onBook: () => void;
-  ready: boolean;
-};
-
-function HeroWide({ cards, cats, category, onPick, onBook, ready }: HeroProps) {
-  const { ref, scale } = useFitScale<HTMLDivElement>(FAN_DESKTOP.w, 0.55, 1.3);
-  const { note } = useSiteStatus();
-  const ctaWidth = Math.max(360, FAN_DESKTOP.center.w * scale);
-  return (
-    <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
-      <SiteNav workHref="#work" />
-      <div className="page-x relative grid flex-1 grid-cols-[clamp(340px,27.7vw,443px)_minmax(0,1fr)] gap-x-[clamp(32px,4.7vw,75px)]">
-        <div className="relative">
-          <img
-            src={brand.portrait.src}
-            alt={brand.portrait.alt}
-            width={772}
-            height={1500}
-            className="rise-in absolute top-[26px] left-[2px] h-auto w-full max-w-none"
-            style={{ filter: portraitShadow, ...delay(0.1) }}
-          />
-        </div>
-        <div className="relative z-10 flex flex-col pt-[clamp(22px,2vw,32px)] pb-[clamp(20px,2.2vw,35px)]">
-          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-5">
-            <Headline className="text-[clamp(44px,4.06vw,65px)]" />
-            <div className="rise-in flex flex-col items-end gap-3 pt-1 text-right" style={delay(0.32)}>
-              <OpenToWorkPill />
-              <p className="text-[20px] font-semibold">{brand.city}</p>
-              {note && <p className="max-w-[320px] text-balance text-white/85">{note}</p>}
-            </div>
+    <section id="home" className="hero-section">
+      <Header />
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <p className="eyebrow"><span className="eyebrow-line" /> وكالة تسويق رقمي · موريتانيا</p>
+          <h1>نصنع<br /><em>حضورك الرقمي</em></h1>
+          <p className="hero-intro">من الفكرة إلى التنفيذ — نصمم ونبرمج ونسوّق حلولاً رقمية تساعد نشاطك على الظهور بشكل أوضح.</p>
+          <div className="hero-actions">
+            <WhatsAppLink className="button button-orange button-large"><MessageCircle size={19} /> اطلب عبر واتساب <ArrowUpLeft size={19} /></WhatsAppLink>
+            <a className="button button-outline-light button-large" href="#work">شاهد أعمالنا <ArrowDown size={17} /></a>
           </div>
-          <div ref={ref} className="rise-in mt-auto w-full pt-8" style={delay(0.6)}>
-            <div style={{ width: FAN_DESKTOP.w * scale }}>
-              <HeroChips cats={cats} value={category} onChange={onPick} />
-              <div className="mt-[34px]">
-                {ready ? (
-                  <HeroFan cards={cards} selected={category} onSelect={onPick} layout={FAN_DESKTOP} scale={scale} />
-                ) : (
-                  <div style={{ height: FAN_DESKTOP.h * scale }} />
-                )}
-              </div>
-              <div className="mt-[28px] flex justify-center">
-                <CallButton onBook={onBook} style={{ width: ctaWidth }} />
-              </div>
-            </div>
+          <div className="hero-services" aria-label="مجالات خدماتنا">
+            <span>مواقع</span><i /> <span>تطبيقات</span><i /> <span>تصميم</span><i /> <span>تسويق</span>
           </div>
         </div>
+        <HeroArt />
       </div>
+      <a className="scroll-hint" href="#services"><span>اكتشف خدماتنا</span><ChevronDown size={16} /></a>
     </section>
   );
 }
 
-function HeroNarrow({ cards, cats, category, onPick, onBook, ready }: HeroProps) {
-  const { ref, scale } = useFitScale<HTMLDivElement>(FAN_MOBILE.w, 0.8, 1.95);
+function SectionHeading({ index, kicker, title, text, light = false }: { index: string; kicker: string; title: string; text?: string; light?: boolean }) {
   return (
-    <section className="relative overflow-hidden">
-      <SiteNav workHref="#work" />
-      <div className="page-x pt-4 pb-6">
-        <div className="mx-auto max-w-[680px]">
-          <Headline className="relative z-10 text-[clamp(30px,8.7vw,62px)] leading-[1.16]" />
-          <div className="relative mt-2 h-[clamp(300px,78vw,540px)] overflow-hidden">
-            <img
-              src={brand.portrait.src}
-              alt={brand.portrait.alt}
-              width={772}
-              height={1500}
-              className="rise-in absolute top-0 left-[14px] h-[139%] w-auto max-w-none"
-              style={{ filter: portraitShadow, ...delay(0.1) }}
-            />
-            <div className="rise-in absolute top-[28px] right-0 flex flex-col items-end gap-2 text-right" style={delay(0.32)}>
-              <OpenToWorkPill className="!h-[44px] !px-4" />
-              <p className="pr-1 font-semibold">{brand.city}</p>
-            </div>
-          </div>
-          <div ref={ref} className="rise-in mt-3" style={delay(0.6)}>
-            <HeroChips cats={cats} value={category} onChange={onPick} mobile />
-            <div className="mt-[14px]">
-              {ready ? (
-                <HeroFan cards={cards} selected={category} onSelect={onPick} layout={FAN_MOBILE} scale={scale} />
-              ) : (
-                <div style={{ height: FAN_MOBILE.h * scale }} />
-              )}
-            </div>
-            <CallButton onBook={onBook} className="mt-4 w-full" />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function WorkSection({
-  projects,
-  filter,
-  setFilter,
-}: {
-  projects: ProjectItem[];
-  filter: Filter;
-  setFilter: (f: Filter) => void;
-}) {
-  const options = [{ id: "all" as Filter, label: "All" }, ...brand.categories];
-  const shown = filter === "all" ? projects : projects.filter(p => p.category === filter);
-  return (
-    <section id="work" className="page-x relative z-10 scroll-mt-4 pt-6 md:pt-10" aria-labelledby="work-title">
-      <div className="sheet px-4 pt-8 pb-6 md:px-10 md:pt-12 md:pb-10 lg:px-14 lg:pt-14 lg:pb-14">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <h2 id="work-title" className="display text-[34px] md:text-[56px]">
-            Selected work
-          </h2>
-          <div role="group" aria-label="Filter work" className="flex flex-wrap gap-2">
-            {options.map(o => {
-              const count = o.id === "all" ? projects.length : projects.filter(p => p.category === o.id).length;
-              return (
-                <button
-                  key={o.id}
-                  type="button"
-                  aria-pressed={filter === o.id}
-                  disabled={count === 0}
-                  onClick={() => setFilter(o.id)}
-                  className="chip chip-paper"
-                >
-                  {o.label}
-                  <span className="tabular-nums opacity-60">{count}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <motion.div
-          layout
-          className={`mt-8 grid gap-6 md:grid-cols-2 md:gap-7 lg:mt-12 ${shown.length > 1 ? "md:pb-16 md:[&>*:nth-child(even)]:translate-y-16" : ""}`}
-        >
-          <AnimatePresence mode="popLayout" initial={false}>
-            {shown.map(p => (
-              <motion.div
-                key={p.id}
-                layout
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <ProjectTile p={p} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function Tags({ title, items }: { title: string; items: readonly string[] }) {
-  return (
-    <div>
-      <h3 className="mb-3 font-semibold text-white/75">{title}</h3>
-      <ul className="flex flex-wrap gap-2">
-        {items.map(s => (
-          <li key={s} className="rounded-full border border-white/35 bg-white/10 px-4 py-2">
-            {s}
-          </li>
-        ))}
-      </ul>
+    <div className={`section-heading ${light ? "section-heading-light" : ""}`}>
+      <span className="section-index">{index}</span>
+      <div><p className="section-kicker">{kicker}</p><h2>{title}</h2>{text && <p className="section-description">{text}</p>}</div>
     </div>
   );
 }
 
-function AboutSection() {
-  const { note } = useSiteStatus();
+function Services() {
   return (
-    <section id="about" className="page-x relative z-10 pt-20 text-white md:pt-28" aria-labelledby="about-title">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-        <div>
-          <h2 id="about-title" className="display text-[32px] md:text-[52px]">
-            {brand.tagline}
-          </h2>
-          <p className="mt-6 text-[18px] leading-relaxed text-white/90 md:text-[22px]">{brand.about}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <OpenToWorkPill />
-            {note && <span className="text-white/90">{note}</span>}
-          </div>
-          <p className="mt-4 text-white/85">
-            {brand.city} · {brand.workMode}
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="/api/cv.pdf" download={brand.cvFileName} className="btn btn-mustard">
-              <Download className="size-5" aria-hidden="true" /> Download CV
-            </a>
-            <a href={brand.contact.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost-light">
-              LinkedIn <ArrowUpRight className="size-5" aria-hidden="true" />
-            </a>
-          </div>
-          <div className="mt-12 grid gap-8 sm:grid-cols-2">
-            <Tags title="Skills" items={brand.skills} />
-            <Tags title="Tools" items={brand.tools} />
-          </div>
+    <section id="services" className="section services-section">
+      <div className="wrap">
+        <SectionHeading index="01" kicker="ماذا نقدم" title="خدمات تبني حضورك" text="من أول فكرة إلى وصولها للناس — خدمات رقمية تحت سقف واحد." />
+        <div className="service-grid">
+          {serviceOptions.map((service, i) => {
+            const Icon = serviceIcons[i];
+            const color = siteConfig.colors.services[serviceKeys[i]];
+            return (
+              <article className="service-card" key={service.id} style={{ "--service-color": color } as React.CSSProperties}>
+                <div className="service-card-head"><span className="service-icon"><Icon size={22} strokeWidth={1.8} /></span><span className="service-number">0{i + 1}</span></div>
+                <h3>{service.label}</h3>
+                <span className="service-marker" aria-hidden="true" />
+              </article>
+            );
+          })}
         </div>
-        <div className="paper-card p-6 md:p-9">
-          <h3 className="display text-[24px] md:text-[30px]">Experience</h3>
-          <ol className="mt-6 flex flex-col">
-            {brand.experience.map(x => (
-              <li
-                key={x.years + x.company}
-                className="grid gap-1 border-t border-navy/10 py-5 first:border-t-0 first:pt-0 md:grid-cols-[150px_1fr] md:gap-6"
-              >
-                <span className="font-medium text-navy/65 tabular-nums">{x.years}</span>
-                <div>
-                  <p className="text-[20px] font-semibold md:text-[22px]">
-                    {x.role}, {x.company}
-                  </p>
-                  <p className="text-navy/65">{x.place}</p>
-                  <ul className="mt-2 flex flex-col gap-1.5">
-                    {x.points.map(pt => (
-                      <li
-                        key={pt}
-                        className="relative pl-5 text-navy/85 before:absolute before:top-[0.6em] before:left-0 before:size-2 before:rounded-full before:bg-tomato"
-                      >
-                        {pt}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <h3 className="display mt-6 text-[24px] md:text-[30px]">Education</h3>
-          <ul className="mt-5">
-            {brand.education.map(e => (
-              <li key={e.title} className="grid gap-1 md:grid-cols-[150px_1fr] md:gap-6">
-                <span className="font-medium text-navy/65 tabular-nums">{e.years}</span>
-                <p>
-                  <span className="text-[20px] font-semibold md:text-[22px]">{e.title}</span>
-                  <br />
-                  <span className="text-navy/70">{e.school}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-8 border-t border-navy/10 pt-5 text-navy/75">Languages: {brand.languages.join(", ")}</p>
+      </div>
+    </section>
+  );
+}
+
+function PriceRows({ options }: { options: PackageItem["price_options"] }) {
+  return <ul className="price-options">{options.map((option) => <li key={option.label}><span>{option.label}</span><strong>{option.price}</strong></li>)}</ul>;
+}
+
+function Packages({ items }: { items: PackageItem[] }) {
+  const packages = items.length ? items : defaultPackages;
+  return (
+    <section id="packages" className="section packages-section">
+      <div className="wrap">
+        <SectionHeading index="02" kicker="خطط واضحة" title="باقات تناسب خطوتك" text="أسعار الخدمات كما حُددت، والتفاصيل قابلة للتعديل من لوحة الإدارة." />
+        <div className="package-grid">
+          {packages.map((item, index) => (
+            <article className={`package-card ${item.highlighted ? "package-featured" : ""}`} key={item.id}>
+              <div className="package-topline"><span>0{index + 1} / باقة</span>{item.highlighted && <span className="package-tag">اختيار شامل</span>}</div>
+              <h3>{item.name}</h3><p className="package-description">{item.description}</p>
+              <div className="package-price">{item.price_label}<small>{item.cadence}</small></div>
+              {item.price_options.length > 0 && <PriceRows options={item.price_options} />}
+              {item.features.length > 0 && <ul className="feature-list">{item.features.map((feature) => <li key={feature}><Check size={16} />{feature}</li>)}</ul>}
+              <WhatsAppLink className={`button package-button ${item.highlighted ? "button-orange" : "button-navy"}`} message={`مرحباً، أود الاستفسار عن باقة ${item.name}.`}>
+                اطلب هذه الباقة <ArrowUpLeft size={17} />
+              </WhatsAppLink>
+            </article>
+          ))}
         </div>
+        <p className="package-note">تُحتسب الأسعار بالأوقية، ويمكن التواصل للاستفسار عن تفاصيل كل باقة.</p>
+      </div>
+    </section>
+  );
+}
+
+function FashionArtwork() {
+  return (
+    <div className="work-art fashion-art" aria-hidden="true">
+      <div className="fashion-sun" /><div className="fashion-pattern" />
+      <div className="fabric fabric-back" /><div className="fabric fabric-front" />
+      <div className="fashion-copy"><small>متجر إلكتروني</small><b>أزياء<br />موريتانية</b><span>لون · نقش · حكاية</span></div>
+      <div className="fashion-mark">م</div>
+    </div>
+  );
+}
+
+function ThreeDArtwork() {
+  return (
+    <div className="work-art three-d-art" aria-hidden="true">
+      <div className="grid-floor" /><div className="three-d-orbit" />
+      <div className="product-cube"><div className="cube-top" /><div className="cube-front">I3<br /><small>OBJECT 01</small></div><div className="cube-side" /></div>
+      <div className="three-d-label"><small>تجربة متجر</small><b>SPACE<br />/ SHOP</b></div>
+      <div className="three-d-pill">3D / WEB</div>
+    </div>
+  );
+}
+
+function WorkCard({ item }: { item: WorkItem }) {
+  const art = item.category === "3d" ? <ThreeDArtwork /> : <FashionArtwork />;
+  return (
+    <article className="work-card">
+      <div className="work-card-image">
+        {item.image_path && publicImageUrl(item.image_path) ? <img src={publicImageUrl(item.image_path)!} alt={`صورة ${item.title}`} loading="lazy" /> : art}
+        {item.is_demo && <span className="demo-label">{item.demo_label || "نموذج تجريبي"}</span>}
+        <span className="work-card-arrow"><ArrowUpLeft size={21} /></span>
+      </div>
+      <div className="work-card-copy"><div><span className="work-category">{item.category === "3d" ? "تصميم ثلاثي الأبعاد" : "متجر إلكتروني"}</span><h3>{item.title}</h3><p>{item.summary}</p></div><span className="work-card-index">{String(item.position).padStart(2, "0")}</span></div>
+    </article>
+  );
+}
+
+function WorkSection({ items }: { items: WorkItem[] }) {
+  const [filter, setFilter] = useState("all");
+  const visible = useMemo(() => items.filter((item) => item.is_published && (filter === "all" || item.category === filter)), [items, filter]);
+  const availableFilters = filters.filter((filterItem) => filterItem.id === "all" || items.some((item) => item.category === filterItem.id));
+  return (
+    <section id="work" className="section work-section">
+      <div className="wrap">
+        <div className="work-heading-row"><SectionHeading index="03" kicker="أعمال مختارة" title="أفكار على أرض الواقع" text="نماذج تجريبية توضّح أسلوبنا في تقديم التجارب الرقمية." light />
+          <div className="work-filters" role="group" aria-label="تصفية الأعمال">{availableFilters.map((item) => <button key={item.id} type="button" onClick={() => setFilter(item.id)} className={filter === item.id ? "filter-button active" : "filter-button"} aria-pressed={filter === item.id}>{item.label}</button>)}</div>
+        </div>
+        <div className="work-grid">{visible.map((item) => <WorkCard item={item} key={item.id} />)}</div>
+        {visible.length === 0 && <p className="empty-note">لا توجد أعمال منشورة ضمن هذا القسم حاليًا.</p>}
+      </div>
+    </section>
+  );
+}
+
+function Process() {
+  const steps = [
+    { n: "01", title: "تواصل", text: "شاركنا نبذة عن نشاطك وما تريد إنجازه.", icon: MessageCircle },
+    { n: "02", title: "اتفاق", text: "نحدد نطاق الخدمة والخطوات قبل البدء.", icon: Check },
+    { n: "03", title: "تنفيذ", text: "نعمل على الحل ونتابع معك خلال التنفيذ.", icon: Code2 },
+    { n: "04", title: "تسليم", text: "نراجع المخرجات ثم نسلّمها لك بوضوح.", icon: ExternalLink },
+  ];
+  return (
+    <section id="process" className="section process-section">
+      <div className="wrap"><SectionHeading index="04" kicker="خطوات واضحة" title="كيف نعمل" text="مسار بسيط يحوّل طلبك إلى مخرج جاهز للاستخدام." />
+        <ol className="process-grid">{steps.map(({ n, title, text, icon: Icon }) => <li key={n} className="process-step"><div className="process-step-top"><span>{n}</span><Icon size={20} /></div><h3>{title}</h3><p>{text}</p></li>)}</ol>
+      </div>
+    </section>
+  );
+}
+
+function Products({ items }: { items: ProductItem[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="section products-section">
+      <div className="wrap"><SectionHeading index="05" kicker="كتالوج" title="منتجات وخدمات منشورة" text="تعرّف على التفاصيل ثم أرسل استفسارك مباشرة." />
+        <div className="products-grid">{items.map((item) => {
+          const image = publicImageUrl(item.image_path);
+          return <a className="product-card" href={`${import.meta.env.BASE_URL}product/${encodeURIComponent(item.slug)}`} key={item.id}>
+            <div className="product-card-image">{image ? <img src={image} alt={item.name} loading="lazy" /> : <div className="product-placeholder"><Sparkles size={26} /><span>إعلانك</span></div>}{item.featured && <span className="product-featured">مميز</span>}</div>
+            <div className="product-card-copy"><div><small>{serviceOptions.find((service) => service.id === item.category)?.label}</small><h3>{item.name}</h3><p>{item.price_label}</p></div><ArrowUpLeft size={20} /></div>
+          </a>;
+        })}</div>
       </div>
     </section>
   );
 }
 
 function ContactSection() {
-  const { call } = useMyCall();
+  const [submitted, setSubmitted] = useState(false);
+  const [selectedService, setSelectedService] = useState("");
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") || "").trim();
+    const activity = String(form.get("activity") || "").trim();
+    const message = String(form.get("message") || "").trim();
+    const service = selectedService || "لم أحدد الخدمة بعد";
+    const text = ["مرحباً إعلانك، أود طلب خدمة.", `الاسم: ${name}`, `النشاط: ${activity}`, `الخدمة: ${service}`, `التفاصيل: ${message}`].join("\n");
+    setSubmitted(true);
+    window.open(`${siteConfig.contact.whatsappHref}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  }
   return (
-    <section id="contact" className="page-x relative z-10 scroll-mt-4 pt-20 md:pt-28" aria-labelledby="contact-title">
-      <div className="sheet grid gap-10 px-5 py-9 md:px-10 md:py-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:px-14 lg:py-14">
-        <div className="min-w-0">
-          <h2 id="contact-title" className="display text-[32px] md:text-[50px]">
-            Hiring a designer? Grab {brand.call.minutes} minutes.
-          </h2>
-          <p className="mt-5 text-[18px] text-navy/80 md:text-[21px]">{brand.hours}</p>
-          <div className="mt-8 flex flex-col gap-3">
-            <a href={mailtoLink(`Design role — ${brand.name}`)} className="btn btn-cobalt justify-start overflow-hidden">
-              <Mail className="size-5 shrink-0" aria-hidden="true" />
-              <span className="sm:hidden">Email {brand.shortName}</span>
-              <span className="hidden truncate sm:inline">{brand.contact.email}</span>
-            </a>
-            <a href={brand.contact.linkedin} target="_blank" rel="noreferrer" className="btn btn-outline justify-start">
-              <ArrowUpRight className="size-5" aria-hidden="true" /> LinkedIn
-            </a>
-            <a href="/api/cv.pdf" download={brand.cvFileName} className="btn btn-outline justify-start">
-              <Download className="size-5" aria-hidden="true" /> One-page CV (PDF)
-            </a>
-          </div>
-          {call && (
-            <Link
-              href={`/r/${call.token}`}
-              className="paper-card on-paper card-mint mt-8 flex min-h-[56px] items-center justify-between gap-4 p-5"
-            >
-              <span>
-                <span className="block font-semibold">{call.status === "confirmed" ? "Call confirmed ✓" : "Requested ✓"}</span>
-                <span className="block">{localSlot(call.confirmedStart ?? call.slotStart)}</span>
-              </span>
-              <ArrowUpRight className="size-6 shrink-0" aria-hidden="true" />
-            </Link>
-          )}
+    <section id="contact" className="section contact-section">
+      <div className="wrap contact-layout">
+        <div className="contact-copy"><SectionHeading index="06" kicker="ابدأ من هنا" title="لديك فكرة؟" text="أخبرنا عن نشاطك والخدمة التي تحتاجها. سننقل طلبك إلى واتساب برسالة جاهزة." light />
+          <div className="contact-direct"><p>تواصل مباشر</p><a href={siteConfig.contact.whatsappHref} target="_blank" rel="noreferrer"><MessageCircle size={18} /> +222 {siteConfig.contact.whatsappDisplay}</a><a href={`mailto:${siteConfig.contact.email}`}><span className="contact-email-icon">@</span>{siteConfig.contact.email}</a></div>
         </div>
-        <CallRequestForm idPrefix="inline" />
+        <form className="request-form" onSubmit={submit}>
+          <div className="form-title"><span>نموذج طلب خدمة</span><span>06 / 06</span></div>
+          <label>الاسم<input name="name" autoComplete="name" placeholder="الاسم الكامل" required /></label>
+          <label>نوع النشاط<input name="activity" placeholder="مثال: متجر، مطعم، مشروع ناشئ" required /></label>
+          <label>الخدمة المطلوبة<select value={selectedService} onChange={(event) => setSelectedService(event.target.value)} required><option value="" disabled>اختر الخدمة</option>{serviceOptions.map((service) => <option key={service.id} value={service.label}>{service.label}</option>)}</select></label>
+          <label>رسالتك<textarea name="message" placeholder="ما الذي ترغب في إنجازه؟" rows={3} required /></label>
+          <button className="button button-orange form-submit" type="submit">{submitted ? "إرسال رسالة أخرى" : "أرسل الطلب عبر واتساب"}<ArrowUpLeft size={18} /></button>
+          <p className="form-note">لن تُحفظ بيانات النموذج في هذا الموقع؛ سيفتح واتساب بالرسالة التي كتبتها.</p>
+        </form>
       </div>
     </section>
   );
 }
 
-export default function Home() {
-  const projectsQ = trpc.projects.list.useQuery();
-  const projects = useMemo(() => projectsQ.data ?? [], [projectsQ.data]);
-  const wide = useMediaQuery("(min-width: 1100px)");
-  const [category, setCategory] = useState<CategoryId>(brand.heroCategory);
-  const [filter, setFilter] = useState<Filter>("all");
-  const [callOpen, setCallOpen] = useState(false);
-
-  const cards = useMemo(
-    () =>
-      brand.categories
-        .map(c => projects.find(p => p.category === c.id))
-        .filter((p): p is ProjectItem => Boolean(p)),
-    [projects],
-  );
-  const cats = brand.categories.filter(c => cards.some(p => p.category === c.id));
-  const active = cats.some(c => c.id === category) ? category : (cats[0]?.id ?? category);
-
-  const pick = (c: CategoryId) => {
-    setCategory(c);
-    setFilter(c);
-  };
-
-  useEffect(() => {
-    document.title = brand.seo.title;
-  }, []);
-
-  useEffect(() => {
-    if (!projectsQ.data || !window.location.hash) return;
-    const el = document.querySelector(window.location.hash);
-    if (el) window.setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 60);
-  }, [projectsQ.data]);
-
-  const heroProps: HeroProps = {
-    cards,
-    cats,
-    category: active,
-    onPick: pick,
-    onBook: () => setCallOpen(true),
-    ready: Boolean(projectsQ.data),
-  };
-
+function Footer() {
   return (
-    <div className="cobalt-field grain min-h-screen">
-      {wide ? <HeroWide {...heroProps} /> : <HeroNarrow {...heroProps} />}
-      <WorkSection projects={projects} filter={filter} setFilter={setFilter} />
-      <AboutSection />
-      <ContactSection />
-      <SiteFooter />
-      <CallDialog open={callOpen} onOpenChange={setCallOpen} />
-    </div>
+    <footer className="site-footer"><div className="wrap footer-top">
+      <div className="footer-brand"><a className="wordmark" href="#home"><span className="wordmark-ar">إعلانك</span><span className="wordmark-en">I3LANAK <i>MARKETING</i></span></a><p>نصنع حضورك الرقمي.</p></div>
+      <div className="footer-links"><h3>تواصل</h3><a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a><a href={siteConfig.contact.whatsappHref} target="_blank" rel="noreferrer">+222 {siteConfig.contact.whatsappDisplay} · واتساب</a></div>
+      <div className="footer-links"><h3>تابعنا</h3><div className="social-list">{siteConfig.socials.map((social) => social.href ? <a key={social.key} href={social.href} target="_blank" rel="noreferrer">{social.name}<span>{social.handle}</span><ArrowUpLeft size={14} /></a> : <span className="social-pending" key={social.key}>{social.name}<span>{social.handle}</span><small>الرابط يُضاف لاحقًا</small></span>)}</div></div>
+    </div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} إعلانك | I3LANAK Marketing</span><a href="#home">العودة إلى الأعلى <ArrowUpLeft size={14} /></a></div></footer>
   );
+}
+
+export default function Home() {
+  const [packages, setPackages] = useState<PackageItem[]>(defaultPackages);
+  const [work, setWork] = useState<WorkItem[]>(defaultWork);
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  useEffect(() => {
+    document.title = "إعلانك | I3LANAK Marketing — نصنع حضورك الرقمي";
+    let alive = true;
+    Promise.all([loadPackages(), loadWork(), loadProducts()]).then(([nextPackages, nextWork, nextProducts]) => {
+      if (!alive) return;
+      setPackages(nextPackages);
+      setWork(nextWork);
+      setProducts(nextProducts);
+    });
+    return () => { alive = false; };
+  }, []);
+  return <main dir="rtl"><Hero /><Services /><Packages items={packages} /><WorkSection items={work} /><Process /><Products items={products} /><ContactSection /><Footer /></main>;
 }

@@ -1,1 +1,1 @@
-{"routes":[{"path":"/","title":"Home"},{"path":"/work/:slug","title":"Project"},{"path":"/r/:token","title":"Call request"},{"path":"/admin","title":"Owner dashboard"}]}
+{"routes":[{"path":"/","title":"الرئيسية"},{"path":"/product/:slug","title":"تفاصيل المنتج"},{"path":"/admin","title":"لوحة الإدارة","entry":true,"noindex":true}]}

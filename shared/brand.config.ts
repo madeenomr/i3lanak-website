@@ -11,48 +11,44 @@ export type CardArt = "tea" | "grid" | "cloud" | "wave" | "arch" | "calendar";
 
 export const brand = {
   /* ---------- identity ---------- */
-  name: "Mateo Ruiz",
-  shortName: "Mateo",
-  role: "Brand & packaging designer",
+  name: "إعلانك | I3LANAK Marketing",
+  shortName: "إعلانك",
+  role: "وكالة تسويق رقمي",
   /** The hero headline, one entry per line. */
-  heroHeadline: ["Mateo Ruiz", "designs brands", "and packaging."],
-  tagline: "Brand identities and packaging that earn their place on the shelf.",
-  city: "Austin, Texas",
-  workMode: "On-site in Austin or remote",
+  heroHeadline: ["نصنع حضورك الرقمي"],
+  tagline: "من الفكرة إلى حضور رقمي يليق بنشاطك.",
+  city: "موريتانيا",
+  workMode: "خدمات رقمية عن بُعد",
   logo: {
-    wordmark: "/brand/logo.svg",
-    wordmarkOnDark: "/brand/logo-white.svg",
-    mark: "/brand/mark.svg",
-    favicon: "/favicon.ico",
-    appleTouchIcon: "/brand/apple-touch-icon.png",
+    wordmark: "/favicon.svg",
+    wordmarkOnDark: "/favicon.svg",
+    mark: "/favicon.svg",
+    favicon: "/favicon.svg",
+    appleTouchIcon: "/favicon.svg",
   },
   portrait: {
-    src: "/brand/portrait.webp",
-    alt: "Mateo Ruiz in a mustard corduroy overshirt, holding his sketchbook",
+    src: "/favicon.svg",
+    alt: "هوية وكالة إعلانك",
   },
 
   /* ---------- contact ---------- */
   contact: {
-    email: "mateo.ruiz@example.com",
-    phone: "+1 (512) 555-0148",
-    phoneHref: "+15125550148",
+    email: "ilanakmarketing@gmail.com",
+    phone: "+222 33134231",
+    phoneHref: "+22233134231",
     /** Digits only, with country code, for https://wa.me/<number> */
-    whatsapp: "15125550148",
-    linkedin: "https://www.linkedin.com/in/mateo-ruiz-example",
-    address: "Austin, TX 78702",
-    mapUrl: "https://maps.google.com/?q=Austin,+TX+78702",
+    whatsapp: "22233134231",
+    linkedin: "",
+    address: "موريتانيا",
+    mapUrl: "",
   },
-  socials: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/mateo-ruiz-example" },
-    { label: "Behance", href: "https://www.behance.net/mateo-ruiz-example" },
-    { label: "Instagram", href: "https://www.instagram.com/mateo.ruiz.example" },
-  ],
+  socials: [],
 
   /* ---------- locale ---------- */
-  locale: "en-US",
-  timeZone: "America/Chicago",
-  timeZoneLabel: "Austin time",
-  currency: "USD",
+  locale: "ar-MR",
+  timeZone: "Africa/Nouakchott",
+  timeZoneLabel: "توقيت نواكشوط",
+  currency: "MRU",
 
   /* ---------- 15-minute call ---------- */
   call: {
@@ -65,7 +61,7 @@ export const brand = {
     daysAhead: 8,
   },
   /** Shown as "call hours" in the footer. */
-  hours: "Calls Mon–Fri, 10:00–17:00 Austin time",
+  hours: "واتساب 33134231",
 
   /* ---------- work categories (filter chips) ---------- */
   categories: [
@@ -77,87 +73,49 @@ export const brand = {
   heroCategory: "packaging" as CategoryId,
 
   /* ---------- about + one-page CV ---------- */
-  about:
-    "I design identities and packaging for food, drink and everyday products. Eight years across studios and in-house teams taught me to start from the shelf: what a shopper sees in two seconds, and what makes them pick it up.",
-  skills: [
-    "Brand identity",
-    "Packaging & dielines",
-    "Art direction",
-    "Design systems",
-    "Retail & shelf testing",
-    "Web & e-commerce",
-  ],
-  tools: ["Figma", "Illustrator", "InDesign", "Photoshop", "Esko ArtiosCAD", "Blender"],
-  languages: ["English", "Spanish"],
-  experience: [
-    {
-      years: "2022 – now",
-      role: "Senior designer",
-      company: "Northloop Studio",
-      place: "Austin, TX",
-      points: [
-        "Lead designer on 14 food & drink packaging launches",
-        "Built a dieline library that cut print prep from 3 weeks to 2",
-      ],
-    },
-    {
-      years: "2019 – 2022",
-      role: "Brand designer",
-      company: "Pantry & Co. (in-house)",
-      place: "Dallas, TX",
-      points: [
-        "Redesigned 60+ private-label products for a regional grocer",
-        "Ran shelf tests with store teams in 12 locations",
-      ],
-    },
-    {
-      years: "2017 – 2019",
-      role: "Junior designer",
-      company: "Marea Creative",
-      place: "San Antonio, TX",
-      points: ["Identity and print work for restaurants, cafés and festivals"],
-    },
-  ],
-  education: [
-    { years: "2013 – 2017", title: "BFA, Graphic Design", school: "Lone Star School of Art (fictional)" },
-  ],
-  cvFileName: "Mateo-Ruiz-CV.pdf",
+  about: "وكالة إعلانك للتسويق الرقمي وتطوير الحضور الإلكتروني في موريتانيا.",
+  skills: [],
+  tools: [],
+  languages: ["العربية"],
+  experience: [] as { years: string; role: string; company: string; place: string; points: string[] }[],
+  education: [] as { years: string; title: string; school: string }[],
+  cvFileName: "i3lanak.pdf",
 
   /* ---------- theme (become CSS variables) ---------- */
   theme: {
     colors: {
-      cobalt: "#2046D8",
-      cobaltMid: "#2752E7",
-      cobaltBright: "#2D5BF0",
-      cobaltDeep: "#1636B4",
-      navy: "#0E1A4A",
-      mustard: "#FFC23A",
+      cobalt: "#162A45",
+      cobaltMid: "#162A45",
+      cobaltBright: "#F28C28",
+      cobaltDeep: "#0E1C30",
+      navy: "#162A45",
+      mustard: "#F28C28",
       mustardEdge: "#CE8A18",
-      tomato: "#FF4F3A",
-      mint: "#6FE3C1",
+      tomato: "#FB7185",
+      mint: "#A3E635",
       mintEdge: "#30A98A",
-      paper: "#FFF9F1",
+      paper: "#F8F7F3",
       paperEdge: "#E2C7A6",
-      sky: "#A9C4FF",
+      sky: "#22D3EE",
       skyEdge: "#6C8FE0",
     },
     fonts: {
-      display: "Unbounded",
-      body: "Inter",
+      display: "Tajawal",
+      body: "Tajawal",
       /** Google Fonts query for the families above. */
-      googleFontsQuery: "family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700",
+      googleFontsQuery: "family=Tajawal:wght@400;500;600;700;800",
     },
   },
 
   /* ---------- SEO ---------- */
   seo: {
-    title: "Mateo Ruiz — Brand & packaging designer in Austin",
+    title: "إعلانك | I3LANAK Marketing",
     description:
-      "Portfolio of Mateo Ruiz, brand and packaging designer in Austin, Texas. Selected branding, packaging and web projects, a one-page CV and a 15-minute call.",
+      "إعلانك للتسويق الرقمي في موريتانيا: برمجة المواقع والتطبيقات، تصميم الإعلانات والتسويق الرقمي.",
   },
 
   /** Database-backed lists (projects, sample call requests) are seeded from: */
-  seedFile: "server/seedData.ts",
+  seedFile: "supabase/schema.sql",
 } as const;
 
 export type Brand = typeof brand;

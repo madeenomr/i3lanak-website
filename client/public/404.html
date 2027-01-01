@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>جارٍ فتح الصفحة</title></head>
+  <body>
+    <script>
+      (function () {
+        var base = "/i3lanak-website";
+        var path = window.location.pathname;
+        var route = path.indexOf(base) === 0 ? path.slice(base.length) : path;
+        if (!route || route === "/") route = "/";
+        try { sessionStorage.setItem("i3lanak-spa-path", route + window.location.search + window.location.hash); } catch (_) {}
+        window.location.replace(base + "/");
+      })();
+    </script>
+    <noscript>يرجى تفعيل JavaScript لفتح الموقع.</noscript>
+  </body>
+</html>
