@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, KeyRound, LockKeyhole, LogOut, ShieldCheck } from "lucide-react";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { onAuthStateChanged, sendEmailVerification, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { siteConfig } from "@shared/site-config";
 import { AdminContent } from "@/components/AdminContent";
 import { auth } from "@/lib/firebase";
@@ -13,6 +13,7 @@ function getAuthErrorMessage(error: unknown): string {
     return "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.";
   }
   if (code === "auth/too-many-requests") return "توقفت محاولات الدخول مؤقتًا لكثرتها. حاول لاحقًا.";
+  if (code === "auth/unauthorized-domain") return "نطاق الموقع غير معتمد في Firebase. أضف madeenomr.github.io إلى Authorized domains.";
   return "تعذر تسجيل الدخول إلى Firebase. تحقق من إعدادات المصادقة وحاول مجددًا.";
 }
 
@@ -45,7 +46,7 @@ export default function AdminPage() {
         void signOut(auth);
       } else if (!currentUser.emailVerified) {
         setUser(null);
-        setError("يجب توثيق بريد المدير في Firebase Console قبل استخدام لوحة الإدارة.");
+        setError("هذا البريد غير موثّق. أرسل بيانات الحساب في نموذج الدخول لإرسال رابط التوثيق تلقائيًا.");
         void signOut(auth);
       } else {
         setUser({ email: currentUser.email ?? siteConfig.adminEmail });
@@ -76,8 +77,15 @@ export default function AdminPage() {
         await signOut(auth);
         setError(`الدخول متاح فقط إلى ${siteConfig.adminEmail}.`);
       } else if (!credential.user.emailVerified) {
+        let message = "تعذر إرسال رابط توثيق البريد. تحقق من إعدادات Firebase وحاول مجددًا.";
+        try {
+          await sendEmailVerification(credential.user);
+          message = `أرسلنا رابط توثيق إلى ${normalizedEmail}. افتح الرسالة ثم ارجع إلى لوحة الإدارة وسجّل الدخول مرة أخرى.`;
+        } catch (verificationError) {
+          console.warn("تعذر إرسال رسالة توثيق المدير.", verificationError);
+        }
         await signOut(auth);
-        setError("الحساب غير موثّق. وثّق بريد المدير في Firebase Console ثم حاول مجددًا.");
+        setError(message);
       } else {
         setUser({ email: credential.user.email ?? siteConfig.adminEmail });
       }
@@ -108,7 +116,7 @@ export default function AdminPage() {
           <p className="section-kicker">مساحة المالك</p>
           <h1>تسجيل دخول الإدارة</h1>
           <p className="admin-login-description">تُفرض صلاحيات القراءة والكتابة من قواعد Firestore. لا توجد واجهة لإنشاء حساب؛ لا يُقبل إلا بريد المدير الموثّق.</p>
-          <div className="admin-setup-alert"><KeyRound size={19} /><div><strong>حساب المدير</strong><p>أنشئ الحساب بنفسك في Firebase Authentication، وثّق البريد <code>{siteConfig.adminEmail}</code>، ثم أدخل كلمة المرور هنا. لا ترسلها إلى Manus.</p></div></div>
+          <div className="admin-setup-alert"><KeyRound size={19} /><div><strong>حساب المدير</strong><p>أنشئ الحساب بنفسك في Firebase Console بالبريد <code>{siteConfig.adminEmail}</code>. أدخل كلمة المرور هنا؛ إذا لم يكن البريد موثّقًا، نرسل لك رابط التوثيق. لا ترسل كلمة المرور إلى Manus.</p></div></div>
           <form className="admin-login-form" onSubmit={signIn}>
             <label>البريد الإلكتروني<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
             <label>كلمة المرور<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
