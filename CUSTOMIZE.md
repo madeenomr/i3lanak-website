@@ -6,12 +6,13 @@
 | --- | --- |
 | الاسم والهاتف والبريد ومعرّفات وروابط التواصل | `shared/site-config.ts` |
 | الألوان والخطوط والتجاوب | `client/src/index.css` و`client/index.html` |
-| المحتوى الافتراضي للواجهة | `client/src/lib/catalog.ts` |
-| إعداد Supabase وسياسات RLS والتخزين | `supabase/schema.sql` و`SUPABASE_SETUP.md` |
+| محتوى العرض والقراءة من Firestore | `client/src/lib/catalog.ts` و`client/src/lib/firestore-data.ts` |
+| قواعد Firestore والفهارس | `firestore.rules` و`firestore.indexes.json` |
 | المعرض والباقات ونموذج واتساب | `client/src/pages/Home.tsx` |
-| لوحة الإدارة | `/admin` بعد إعداد Supabase Auth |
-| بناء Pages | `vite.config.ts` و`.github/workflows/pages.yml` |
+| لوحة الإدارة | `/admin` بعد إعداد Firebase Authentication |
+| إعداد Firebase وخطوات إنشاء المدير | `FIREBASE_SETUP.md` |
+| بناء GitHub Pages | `vite.config.ts` و`.github/workflows/pages.yml` |
 
-لم يصل الشعار الأصلي أو صور الأعمال بعد؛ لا تستخدم الأيقونة المؤقتة بديلًا عن الشعار في واجهة الموقع. عند تسلم مواد المالك، أضف الصور الأصلية عبر Supabase Storage أو الأصول العامة من دون إعادة رسم الشعار. روابط الحسابات الاجتماعية الفعلية تبقى فارغة حتى يزوّد المالك روابطها؛ لذلك تعرض أسماء الحسابات كنص غير قابل للنقر.
+لم يصل الشعار الأصلي أو صور الأعمال بعد؛ لا تستخدم الأيقونة المؤقتة بديلًا عن الشعار في واجهة الموقع. تخزين الصور مؤجل ولا توجد Firebase Storage bucket أو ميزة رفع في لوحة الإدارة؛ يمكن وضع رابط صورة عام عند توفره. روابط الحسابات الاجتماعية الفعلية تبقى فارغة حتى يزوّد المالك روابطها، لذلك تعرض أسماء الحسابات كنص غير قابل للنقر.
 
-لتشغيل لوحة المالك استخدم Project URL وanon/publishable key فقط في `VITE_SUPABASE_URL` و`VITE_SUPABASE_ANON_KEY`. لا تضع كلمة المرور أو `service_role` في المصدر أو المستودع. أنشئ حساب المدير من Supabase Dashboard بنفسك، ولا ترسل كلمة المرور إلى Manus.
+أنشئ حساب المدير بنفسك في Firebase Console بالبريد `ilanakmarketing@gmail.com`، واكتب كلمة المرور بنفسك هناك ولا ترسلها إلى Manus. يجب توثيق البريد قبل الوصول للمسودات وإدارة المحتوى. راجع [دليل Firebase](FIREBASE_SETUP.md) للتفاصيل.

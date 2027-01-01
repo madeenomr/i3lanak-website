@@ -40,7 +40,6 @@ export const siteConfig = {
     },
   },
   adminEmail: "ilanakmarketing@gmail.com",
-  storageBucket: "i3lanak-assets",
 } as const;
 
 export type ServiceKey = keyof typeof siteConfig.colors.services;

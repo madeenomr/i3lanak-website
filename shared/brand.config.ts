@@ -1,8 +1,8 @@
 /**
  * ONE place for everything brand- and business-specific.
  * Components read from here; nothing below is typed inside components.
- * Projects and call requests live in the database — their sample rows are in
- * `server/seedData.ts` (see `seedFile`).
+ * Agency catalog content lives in Firebase Firestore; setup notes are in
+ * `FIREBASE_SETUP.md`.
  */
 
 export type CategoryId = "branding" | "packaging" | "web";
@@ -114,8 +114,8 @@ export const brand = {
       "إعلانك للتسويق الرقمي في موريتانيا: برمجة المواقع والتطبيقات، تصميم الإعلانات والتسويق الرقمي.",
   },
 
-  /** Database-backed lists (projects, sample call requests) are seeded from: */
-  seedFile: "supabase/schema.sql",
+  /** Firebase and initial catalog setup instructions. */
+  seedFile: "FIREBASE_SETUP.md",
 } as const;
 
 export type Brand = typeof brand;

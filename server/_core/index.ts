@@ -7,8 +7,8 @@ async function startServer() {
   const server = createServer(app);
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 
-  // The public site is static. Supabase is accessed from the client with its
-  // public anon key and RLS; the unused template API and database are not mounted.
+  // The public site is static. Firebase is accessed from the browser; Firestore
+  // Security Rules enforce data access. The template API is not mounted.
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
   } else {

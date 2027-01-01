@@ -1,5 +1,5 @@
-import { siteConfig } from "@shared/site-config";
-import { isSupabaseConfigured, requireSupabase } from "./supabase";
+import { getPublishedBySlug, hasCatalogBootstrapMarker, listContent } from "@/lib/firestore-data";
+import { loadCatalogWithFallback } from "@/lib/catalog-fallback";
 
 export type ServiceKey = "websites" | "apps" | "telegram" | "design" | "marketing";
 export type PackageItem = {
@@ -125,58 +125,45 @@ export const defaultWork: WorkItem[] = [
 ];
 
 export async function loadPackages(): Promise<PackageItem[]> {
-  if (!isSupabaseConfigured) return defaultPackages;
-  try {
-    const { data, error } = await requireSupabase().from("packages").select("*").eq("is_published", true).order("position");
-    if (error) throw error;
-    return data?.length ? (data as PackageItem[]) : defaultPackages;
-  } catch (error) {
-    console.warn("تعذر تحميل الباقات من Supabase، ستظهر البيانات الأولية.", error);
-    return defaultPackages;
-  }
+  return loadCatalogWithFallback(
+    () => listContent<PackageItem>("packages", true),
+    hasCatalogBootstrapMarker,
+    defaultPackages,
+    (error) => console.warn("تعذر تحميل الباقات من Firestore.", error),
+  );
 }
 
 export async function loadWork(): Promise<WorkItem[]> {
-  if (!isSupabaseConfigured) return defaultWork;
-  try {
-    const { data, error } = await requireSupabase().from("portfolio_work").select("*").eq("is_published", true).order("position");
-    if (error) throw error;
-    return data?.length ? (data as WorkItem[]) : defaultWork;
-  } catch (error) {
-    console.warn("تعذر تحميل الأعمال من Supabase، ستظهر النماذج التجريبية.", error);
-    return defaultWork;
-  }
+  return loadCatalogWithFallback(
+    () => listContent<WorkItem>("portfolio_work", true),
+    hasCatalogBootstrapMarker,
+    defaultWork,
+    (error) => console.warn("تعذر تحميل الأعمال من Firestore.", error),
+  );
 }
 
 export async function loadProducts(): Promise<ProductItem[]> {
-  if (!isSupabaseConfigured) return [];
   try {
-    const { data, error } = await requireSupabase().from("products").select("*").eq("is_published", true).order("position");
-    if (error) throw error;
-    return (data ?? []) as ProductItem[];
+    return await listContent<ProductItem>("products", true);
   } catch (error) {
-    console.warn("تعذر تحميل المنتجات المنشورة.", error);
+    console.warn("تعذر تحميل المنتجات المنشورة من Firestore.", error);
     return [];
   }
 }
 
 export async function loadProduct(slug: string): Promise<ProductItem | null> {
-  if (!isSupabaseConfigured) return null;
   try {
-    const { data, error } = await requireSupabase().from("products").select("*").eq("slug", slug).eq("is_published", true).maybeSingle();
-    if (error) throw error;
-    return data as ProductItem | null;
+    return await getPublishedBySlug<ProductItem>("products", slug);
   } catch (error) {
-    console.warn("تعذر تحميل المنتج.", error);
+    console.warn("تعذر تحميل المنتج من Firestore.", error);
     return null;
   }
 }
 
+/** Firebase Storage is intentionally not initialized; only external public URLs are supported for now. */
 export function publicImageUrl(path: string | null): string | null {
   if (!path) return null;
-  if (/^https?:\/\//i.test(path)) return path;
-  if (!isSupabaseConfigured) return null;
-  return requireSupabase().storage.from(siteConfig.storageBucket).getPublicUrl(path).data.publicUrl;
+  return /^https?:\/\//i.test(path) ? path : null;
 }
 
 export function productUrl(slug: string): string {

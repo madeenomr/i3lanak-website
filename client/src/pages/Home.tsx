@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUpLeft, Bot, Check, ChevronDown, Clapperboard, Code2, ExternalLink, Globe2, Image, Megaphone, MessageCircle, Smartphone, Sparkles, Video } from "lucide-react";
 import { siteConfig } from "@shared/site-config";
-import { defaultPackages, defaultWork, loadPackages, loadProducts, loadWork, productUrl, publicImageUrl, serviceOptions, type PackageItem, type ProductItem, type WorkItem } from "@/lib/catalog";
+import { loadPackages, loadProducts, loadWork, publicImageUrl, serviceOptions, type PackageItem, type ProductItem, type WorkItem } from "@/lib/catalog";
 
 const serviceIcons = [Globe2, Smartphone, Bot, Clapperboard, Megaphone];
 const serviceKeys = ["websites", "apps", "telegram", "design", "marketing"] as const;
@@ -115,14 +115,13 @@ function PriceRows({ options }: { options: PackageItem["price_options"] }) {
   return <ul className="price-options">{options.map((option) => <li key={option.label}><span>{option.label}</span><strong>{option.price}</strong></li>)}</ul>;
 }
 
-function Packages({ items }: { items: PackageItem[] }) {
-  const packages = items.length ? items : defaultPackages;
+function Packages({ items, loading }: { items: PackageItem[]; loading: boolean }) {
   return (
     <section id="packages" className="section packages-section">
       <div className="wrap">
         <SectionHeading index="02" kicker="خطط واضحة" title="باقات تناسب خطوتك" text="أسعار الخدمات كما حُددت، والتفاصيل قابلة للتعديل من لوحة الإدارة." />
         <div className="package-grid">
-          {packages.map((item, index) => (
+          {items.map((item, index) => (
             <article className={`package-card ${item.highlighted ? "package-featured" : ""}`} key={item.id}>
               <div className="package-topline"><span>0{index + 1} / باقة</span>{item.highlighted && <span className="package-tag">اختيار شامل</span>}</div>
               <h3>{item.name}</h3><p className="package-description">{item.description}</p>
@@ -135,6 +134,7 @@ function Packages({ items }: { items: PackageItem[] }) {
             </article>
           ))}
         </div>
+        {loading ? <p className="empty-note" role="status">جارٍ تحميل الباقات…</p> : items.length === 0 && <p className="empty-note">لا توجد باقات منشورة حاليًا.</p>}
         <p className="package-note">تُحتسب الأسعار بالأوقية، ويمكن التواصل للاستفسار عن تفاصيل كل باقة.</p>
       </div>
     </section>
@@ -177,7 +177,7 @@ function WorkCard({ item }: { item: WorkItem }) {
   );
 }
 
-function WorkSection({ items }: { items: WorkItem[] }) {
+function WorkSection({ items, loading }: { items: WorkItem[]; loading: boolean }) {
   const [filter, setFilter] = useState("all");
   const visible = useMemo(() => items.filter((item) => item.is_published && (filter === "all" || item.category === filter)), [items, filter]);
   const availableFilters = filters.filter((filterItem) => filterItem.id === "all" || items.some((item) => item.category === filterItem.id));
@@ -188,7 +188,7 @@ function WorkSection({ items }: { items: WorkItem[] }) {
           <div className="work-filters" role="group" aria-label="تصفية الأعمال">{availableFilters.map((item) => <button key={item.id} type="button" onClick={() => setFilter(item.id)} className={filter === item.id ? "filter-button active" : "filter-button"} aria-pressed={filter === item.id}>{item.label}</button>)}</div>
         </div>
         <div className="work-grid">{visible.map((item) => <WorkCard item={item} key={item.id} />)}</div>
-        {visible.length === 0 && <p className="empty-note">لا توجد أعمال منشورة ضمن هذا القسم حاليًا.</p>}
+        {loading ? <p className="empty-note" role="status">جارٍ تحميل الأعمال…</p> : visible.length === 0 && <p className="empty-note">لا توجد أعمال منشورة ضمن هذا القسم حاليًا.</p>}
       </div>
     </section>
   );
@@ -272,9 +272,10 @@ function Footer() {
 }
 
 export default function Home() {
-  const [packages, setPackages] = useState<PackageItem[]>(defaultPackages);
-  const [work, setWork] = useState<WorkItem[]>(defaultWork);
+  const [packages, setPackages] = useState<PackageItem[]>([]);
+  const [work, setWork] = useState<WorkItem[]>([]);
   const [products, setProducts] = useState<ProductItem[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   useEffect(() => {
     document.title = "إعلانك | I3LANAK Marketing — نصنع حضورك الرقمي";
     let alive = true;
@@ -283,8 +284,12 @@ export default function Home() {
       setPackages(nextPackages);
       setWork(nextWork);
       setProducts(nextProducts);
+    }).catch((error) => {
+      console.error("تعذر تحميل كتالوج الموقع.", error);
+    }).finally(() => {
+      if (alive) setCatalogLoading(false);
     });
     return () => { alive = false; };
   }, []);
-  return <main dir="rtl"><Hero /><Services /><Packages items={packages} /><WorkSection items={work} /><Process /><Products items={products} /><ContactSection /><Footer /></main>;
+  return <main dir="rtl"><Hero /><Services /><Packages items={packages} loading={catalogLoading} /><WorkSection items={work} loading={catalogLoading} /><Process /><Products items={products} /><ContactSection /><Footer /></main>;
 }
