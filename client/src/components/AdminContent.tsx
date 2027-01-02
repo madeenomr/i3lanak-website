@@ -36,7 +36,7 @@ function ImageUrlField({ path, onPathChange, label }: { path: string | null; onP
   return (
     <div className="field-wide">
       <label>{label}<input type="url" inputMode="url" placeholder="https://…" value={path ?? ""} onChange={(event) => onPathChange(event.target.value || null)} /></label>
-      <small>رفع الصور إلى Firebase Storage مؤجل؛ يمكنك وضع رابط صورة عامة أو ترك الحقل فارغًا.</small>
+      <small>أدخل رابط HTTPS لصورة عامة متاحة دون تسجيل دخول، أو اتركه فارغًا. لا يوجد رفع ملفات دائم لأن Firebase Storage والفوترة غير مفعّلين.</small>
       {image && <img src={image} alt="معاينة الصورة" loading="lazy" style={{ display: "block", maxWidth: "180px", maxHeight: "120px", objectFit: "cover", marginTop: "0.75rem", borderRadius: "0.75rem" }} />}
     </div>
   );

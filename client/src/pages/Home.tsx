@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUpLeft, Bot, Check, ChevronDown, Clapperboard, Code2, ExternalLink, Globe2, Image, Megaphone, MessageCircle, Smartphone, Sparkles, Video } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpLeft, Bot, Check, ChevronDown, Clapperboard, Code2, ExternalLink, Facebook, Globe2, Instagram, Linkedin, Mail, Megaphone, MessageCircle, Music2, Pin, Send, Smartphone, Sparkles } from "lucide-react";
 import { siteConfig } from "@shared/site-config";
 import { loadPackages, loadProducts, loadWork, publicImageUrl, serviceOptions, type PackageItem, type ProductItem, type WorkItem } from "@/lib/catalog";
 
@@ -20,8 +20,8 @@ function Header() {
   return (
     <header className="site-header wrap">
       <a className="wordmark" href="#home" aria-label="إعلانك — الرئيسية">
-        <span className="wordmark-ar">إعلانك</span>
-        <span className="wordmark-en">I3LANAK <i>MARKETING</i></span>
+        <img className="brand-logo" src={siteConfig.brand.logoPath} alt="" />
+        <span className="wordmark-text"><span className="wordmark-ar">إعلانك</span><span className="wordmark-en">I3LANAK <i>MARKETING</i></span></span>
       </a>
       <nav className="main-nav" aria-label="التنقل الرئيسي">
         <a href="#services">الخدمات</a>
@@ -61,7 +61,7 @@ function Hero() {
       <Header />
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <p className="eyebrow"><span className="eyebrow-line" /> وكالة تسويق رقمي · موريتانيا</p>
+          <p className="eyebrow"><span className="eyebrow-line" /> وكالة تسويق رقمي · نخدم جمهور الوطن العربي</p>
           <h1>نصنع<br /><em>حضورك الرقمي</em></h1>
           <p className="hero-intro">من الفكرة إلى التنفيذ — نصمم ونبرمج ونسوّق حلولاً رقمية تساعد نشاطك على الظهور بشكل أوضح.</p>
           <div className="hero-actions">
@@ -111,22 +111,16 @@ function Services() {
   );
 }
 
-function PriceRows({ options }: { options: PackageItem["price_options"] }) {
-  return <ul className="price-options">{options.map((option) => <li key={option.label}><span>{option.label}</span><strong>{option.price}</strong></li>)}</ul>;
-}
-
 function Packages({ items, loading }: { items: PackageItem[]; loading: boolean }) {
   return (
     <section id="packages" className="section packages-section">
       <div className="wrap">
-        <SectionHeading index="02" kicker="خطط واضحة" title="باقات تناسب خطوتك" text="أسعار الخدمات كما حُددت، والتفاصيل قابلة للتعديل من لوحة الإدارة." />
+        <SectionHeading index="02" kicker="خطط مرنة" title="باقات تناسب خطوتك" text="اطلب عرضًا مناسبًا لاحتياج نشاطك عبر واتساب." />
         <div className="package-grid">
           {items.map((item, index) => (
             <article className={`package-card ${item.highlighted ? "package-featured" : ""}`} key={item.id}>
               <div className="package-topline"><span>0{index + 1} / باقة</span>{item.highlighted && <span className="package-tag">اختيار شامل</span>}</div>
               <h3>{item.name}</h3><p className="package-description">{item.description}</p>
-              <div className="package-price">{item.price_label}<small>{item.cadence}</small></div>
-              {item.price_options.length > 0 && <PriceRows options={item.price_options} />}
               {item.features.length > 0 && <ul className="feature-list">{item.features.map((feature) => <li key={feature}><Check size={16} />{feature}</li>)}</ul>}
               <WhatsAppLink className={`button package-button ${item.highlighted ? "button-orange" : "button-navy"}`} message={`مرحباً، أود الاستفسار عن باقة ${item.name}.`}>
                 اطلب هذه الباقة <ArrowUpLeft size={17} />
@@ -135,7 +129,7 @@ function Packages({ items, loading }: { items: PackageItem[]; loading: boolean }
           ))}
         </div>
         {loading ? <p className="empty-note" role="status">جارٍ تحميل الباقات…</p> : items.length === 0 && <p className="empty-note">لا توجد باقات منشورة حاليًا.</p>}
-        <p className="package-note">تُحتسب الأسعار بالأوقية، ويمكن التواصل للاستفسار عن تفاصيل كل باقة.</p>
+        <p className="package-note">تواصل معنا عبر واتساب لطلب عرض يناسب احتياجك.</p>
       </div>
     </section>
   );
@@ -219,7 +213,7 @@ function Products({ items }: { items: ProductItem[] }) {
           const image = publicImageUrl(item.image_path);
           return <a className="product-card" href={`${import.meta.env.BASE_URL}product/${encodeURIComponent(item.slug)}`} key={item.id}>
             <div className="product-card-image">{image ? <img src={image} alt={item.name} loading="lazy" /> : <div className="product-placeholder"><Sparkles size={26} /><span>إعلانك</span></div>}{item.featured && <span className="product-featured">مميز</span>}</div>
-            <div className="product-card-copy"><div><small>{serviceOptions.find((service) => service.id === item.category)?.label}</small><h3>{item.name}</h3><p>{item.price_label}</p></div><ArrowUpLeft size={20} /></div>
+            <div className="product-card-copy"><div><small>{serviceOptions.find((service) => service.id === item.category)?.label}</small><h3>{item.name}</h3><p>استفسر عن التفاصيل عبر واتساب</p></div><ArrowUpLeft size={20} /></div>
           </a>;
         })}</div>
       </div>
@@ -262,11 +256,12 @@ function ContactSection() {
 }
 
 function Footer() {
+  const socialIcons = { facebook: Facebook, instagram: Instagram, tiktok: Music2, linkedin: Linkedin, telegram: Send, pinterest: Pin } as const;
   return (
     <footer className="site-footer"><div className="wrap footer-top">
-      <div className="footer-brand"><a className="wordmark" href="#home"><span className="wordmark-ar">إعلانك</span><span className="wordmark-en">I3LANAK <i>MARKETING</i></span></a><p>نصنع حضورك الرقمي.</p></div>
+      <div className="footer-brand"><a className="wordmark" href="#home"><img className="brand-logo" src={siteConfig.brand.logoPath} alt="" /><span className="wordmark-text"><span className="wordmark-ar">إعلانك</span><span className="wordmark-en">I3LANAK <i>MARKETING</i></span></span></a><p>نصنع حضورك الرقمي.</p></div>
       <div className="footer-links"><h3>تواصل</h3><a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a><a href={siteConfig.contact.whatsappHref} target="_blank" rel="noreferrer">+222 {siteConfig.contact.whatsappDisplay} · واتساب</a></div>
-      <div className="footer-links"><h3>تابعنا</h3><div className="social-list">{siteConfig.socials.map((social) => social.href ? <a key={social.key} href={social.href} target="_blank" rel="noreferrer">{social.name}<span>{social.handle}</span><ArrowUpLeft size={14} /></a> : <span className="social-pending" key={social.key}>{social.name}<span>{social.handle}</span><small>الرابط يُضاف لاحقًا</small></span>)}</div></div>
+      <div className="footer-links"><h3>تابعنا</h3><div className="social-list">{siteConfig.socials.map((social) => { const Icon = socialIcons[social.key]; return social.href ? <a key={social.key} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name} title={social.name}><Icon size={19} aria-hidden="true" /><span>{social.name}</span></a> : null; })}<a href={`mailto:${siteConfig.contact.email}`} aria-label="البريد الإلكتروني" title="البريد الإلكتروني"><Mail size={19} /><span>البريد</span></a><a href={siteConfig.contact.whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="واتساب" title="واتساب"><MessageCircle size={19} /><span>واتساب</span></a></div></div>
     </div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} إعلانك | I3LANAK Marketing</span><a href="#home">العودة إلى الأعلى <ArrowUpLeft size={14} /></a></div></footer>
   );
 }

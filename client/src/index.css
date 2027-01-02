@@ -26,3 +26,10 @@
 html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .admin-shell{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
 .admin-header{width:100%}
+
+
+/* تحسينات الهوية والبطاقات: رسومات هندسية مجردة بدل صور مخزونة خارجياً. */
+.wordmark{flex-direction:row;align-items:center;gap:10px}.wordmark-text{display:flex;flex-direction:column;align-items:flex-start}.brand-logo{width:46px;height:46px;object-fit:contain;flex:0 0 auto}.footer-brand .brand-logo{width:52px;height:52px;filter:drop-shadow(0 2px 8px rgba(255,255,255,.16))}
+.service-card{isolation:isolate;background:linear-gradient(145deg,#fff 0%,#fff 68%,color-mix(in srgb,var(--service-color),white 89%) 100%)}.service-card:before{content:'';position:absolute;z-index:-1;width:112px;height:112px;inset-inline-end:-35px;top:54px;border:1px solid color-mix(in srgb,var(--service-color),transparent 38%);border-radius:34% 66% 57% 43%;transform:rotate(26deg);transition:transform .35s,background .35s}.service-card:after{content:'';position:absolute;z-index:-1;width:70px;height:70px;inset-inline-end:14px;top:73px;border-radius:50%;background:color-mix(in srgb,var(--service-color),transparent 84%);transition:transform .35s}.service-card:hover:before{transform:rotate(48deg) scale(1.08)}.service-card:hover:after{transform:scale(1.16)}.service-icon{border-radius:13px;box-shadow:0 5px 14px color-mix(in srgb,var(--service-color),transparent 73%)}
+.social-list{display:grid;grid-template-columns:repeat(4,minmax(75px,1fr));gap:8px}.social-list a{min-width:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px;border-color:rgba(255,255,255,.16);text-align:center;transition:background .2s,border-color .2s,color .2s}.social-list a span{color:inherit;font-size:11px;text-align:center;direction:rtl}.social-list a svg{flex:0 0 auto}.social-list a:hover{color:var(--orange);background:rgba(255,255,255,.06)}
+@media(max-width:760px){.brand-logo{width:39px;height:39px}.footer-brand .brand-logo{width:45px;height:45px}.social-list{grid-template-columns:repeat(4,minmax(54px,1fr))}.social-list a{min-height:57px}}
