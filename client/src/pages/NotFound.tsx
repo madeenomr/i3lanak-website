@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
 import { Plate } from "@/components/CardArt";
+import { setPageSeo } from "@/lib/seo";
 
 // Hosting answers this path with HTTP 404 while still serving the app.
 const basePath = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
@@ -10,15 +11,16 @@ const NOT_FOUND_PATH = `${basePath}/404`;
 // The redirect is irreversible: never render while loading, on other errors, or before auth resolves.
 export default function NotFound() {
   useEffect(() => {
-    const robots = document.createElement("meta");
-    robots.name = "robots";
-    robots.content = "noindex";
-    document.head.appendChild(robots);
+    setPageSeo({
+      title: "الصفحة غير موجودة | إعلانك",
+      description: "هذا الرابط لا يؤدي إلى صفحة متاحة في موقع إعلانك.",
+      path: "404",
+      noindex: true,
+    });
     // Full-page navigation: a client-side route change sends no request, so no 404 status.
     if (window.location.pathname.replace(/\/$/, "") !== NOT_FOUND_PATH) {
       window.location.replace(NOT_FOUND_PATH);
     }
-    return () => robots.remove();
   }, []);
 
   return (

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUpLeft, Bot, Check, ChevronDown, Clapperboard, Code2, ExternalLink, Facebook, Globe2, Instagram, Linkedin, Mail, Megaphone, MessageCircle, Music2, Pin, Send, Smartphone, Sparkles } from "lucide-react";
 import { siteConfig } from "@shared/site-config";
+import seoConfig from "@shared/seo-config.json";
 import { loadPackages, loadProducts, loadWork, publicImageUrl, serviceOptions, type PackageItem, type ProductItem, type WorkItem } from "@/lib/catalog";
+import { homeStructuredData, setPageSeo, setPageStructuredData } from "@/lib/seo";
 
 const serviceIcons = [Globe2, Smartphone, Bot, Clapperboard, Megaphone];
 const serviceKeys = ["websites", "apps", "telegram", "design", "marketing"] as const;
@@ -227,7 +229,7 @@ function Products({ items }: { items: ProductItem[] }) {
       <div className="wrap"><SectionHeading index="06" kicker="كتالوج" title="منتجات وخدمات منشورة" text="تعرّف على التفاصيل ثم أرسل استفسارك مباشرة." />
         <div className="products-grid">{items.map((item) => {
           const image = publicImageUrl(item.image_path);
-          return <a className="product-card" href={`${import.meta.env.BASE_URL}product/${encodeURIComponent(item.slug)}`} key={item.id}>
+          return <a className="product-card" href={`${import.meta.env.BASE_URL}product/${encodeURIComponent(item.slug)}/`} key={item.id}>
             <div className="product-card-image">{image ? <img src={image} alt={item.name} loading="lazy" /> : <div className="product-placeholder"><Sparkles size={26} /><span>إعلانك</span></div>}{item.featured && <span className="product-featured">مميز</span>}</div>
             <div className="product-card-copy"><div><small>{serviceOptions.find((service) => service.id === item.category)?.label}</small><h3>{item.name}</h3><p>استفسر عن التفاصيل عبر واتساب</p></div><ArrowUpLeft size={20} /></div>
           </a>;
@@ -289,7 +291,8 @@ export default function Home() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   useEffect(() => {
-    document.title = "إعلانك | I3LANAK Marketing — نصنع حضورك الرقمي";
+    setPageSeo({ title: seoConfig.title, description: seoConfig.description });
+    setPageStructuredData(homeStructuredData());
     let alive = true;
     Promise.all([loadPackages(), loadWork(), loadProducts()]).then(([nextPackages, nextWork, nextProducts]) => {
       if (!alive) return;

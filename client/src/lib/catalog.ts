@@ -168,5 +168,5 @@ export function publicImageUrl(path: string | null): string | null {
 
 export function productUrl(slug: string): string {
   const base = import.meta.env.BASE_URL || "/";
-  return `${window.location.origin}${base}product/${encodeURIComponent(slug)}`;
+  return `${window.location.origin}${base}product/${encodeURIComponent(slug)}/`;
 }

@@ -1,0 +1,39 @@
+{
+  "origin": "https://madeenomr.github.io",
+  "brandName": "إعلانك",
+  "englishName": "I3LANAK Marketing",
+  "headline": "نصنع حضورك الرقمي",
+  "title": "إعلانك | I3LANAK Marketing — نصنع حضورك الرقمي",
+  "description": "إعلانك | I3LANAK Marketing تقدم برمجة المواقع والتطبيقات وبوتات تلغرام، وتصميم الإعلانات والمونتاج والتسويق الرقمي للأعمال في الوطن العربي.",
+  "keywords": [
+    "إعلانك",
+    "I3LANAK Marketing",
+    "تسويق رقمي",
+    "إعلانات رقمية",
+    "برمجة مواقع",
+    "برمجة تطبيقات",
+    "بوتات تلغرام",
+    "المونتاج"
+  ],
+  "ogImagePath": "brand/ilanak-icon.png",
+  "email": "ilanakmarketing@gmail.com",
+  "whatsappNumber": "22233134231",
+  "whatsappDisplay": "33134231",
+  "whatsappHref": "https://wa.me/22233134231",
+  "areaServed": "الوطن العربي",
+  "services": [
+    "برمجة المواقع الإلكترونية",
+    "برمجة التطبيقات",
+    "برمجة بوتات تلغرام",
+    "تصميم إعلانات الصور والفيديو",
+    "خدمة التسويق"
+  ],
+  "socials": [
+    { "key": "facebook", "name": "فيسبوك", "handle": "إعلانك", "href": "https://www.facebook.com/share/1EjuV9Q5WV/" },
+    { "key": "instagram", "name": "إنستغرام", "handle": "i3lanak_mr", "href": "https://www.instagram.com/i3lanak_mr?lqvp=MWtoMTYxaDNwaDlxYg==" },
+    { "key": "tiktok", "name": "تيك توك", "handle": "i3lanak", "href": "https://www.tiktok.com/@i3lanak?_r=1&_t=ZS-9CizZKskZS4" },
+    { "key": "linkedin", "name": "لينكدإن", "handle": "i3lanak marketing", "href": "https://www.linkedin.com/in/i3lanak-marketing?utm_source=share_via&utm_content=profile&utm_medium=member_android" },
+    { "key": "telegram", "name": "تلغرام", "handle": "قناة إعلانك", "href": "https://t.me/i3lanak" },
+    { "key": "pinterest", "name": "بنترست", "handle": "i3lanak", "href": "https://pin.it/57NpkU7nE" }
+  ]
+}

@@ -2,18 +2,46 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpLeft, MessageCircle, PackageOpen } from "lucide-react";
 import { Link, useParams } from "wouter";
 import { siteConfig } from "@shared/site-config";
+import seoConfig from "@shared/seo-config.json";
 import { loadProduct, publicImageUrl, productUrl, serviceOptions, type ProductItem } from "@/lib/catalog";
+import { productStructuredData, setPageSeo, setPageStructuredData } from "@/lib/seo";
 import NotFound from "@/pages/NotFound";
 
 export default function ProductDetail() {
   const { slug = "" } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<ProductItem | null | undefined>(undefined);
   useEffect(() => {
-    document.title = `تفاصيل المنتج | ${siteConfig.brand.name}`;
+    setProduct(undefined);
+    setPageSeo({
+      title: `تفاصيل الخدمة | ${siteConfig.brand.name}`,
+      description: seoConfig.description,
+      path: `/product/${encodeURIComponent(slug)}/`,
+    });
+    setPageStructuredData(null);
     let active = true;
     loadProduct(slug).then((value) => { if (active) setProduct(value); });
     return () => { active = false; };
   }, [slug]);
+  useEffect(() => {
+    if (!product) return;
+    const path = `/product/${encodeURIComponent(product.slug)}/`;
+    const description = product.description || `تفاصيل ${product.name} من خدمات إعلانك للأعمال في الوطن العربي.`;
+    const category = serviceOptions.find((item) => item.id === product.category)?.label ?? product.category;
+    const image = publicImageUrl(product.image_path);
+    setPageSeo({
+      title: `${product.name} | ${siteConfig.brand.name}`,
+      description,
+      path,
+      image,
+    });
+    setPageStructuredData(productStructuredData({
+      name: product.name,
+      description,
+      category,
+      path,
+      image,
+    }));
+  }, [product]);
   if (product === undefined) return <main className="product-loading" dir="rtl" aria-busy="true"><span className="loading-dot" /> جارٍ تحميل التفاصيل…</main>;
   if (!product) return <NotFound />;
   const image = publicImageUrl(product.image_path);

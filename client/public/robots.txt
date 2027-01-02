@@ -1,0 +1,4 @@
+# GitHub Pages project-site file. Crawlers normally request /robots.txt at the host root, not this project subpath.
+User-agent: *
+Allow: /i3lanak-website/
+Sitemap: https://madeenomr.github.io/i3lanak-website/sitemap.xml
