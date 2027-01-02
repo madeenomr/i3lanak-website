@@ -25,6 +25,7 @@ function Header() {
       </a>
       <nav className="main-nav" aria-label="التنقل الرئيسي">
         <a href="#services">الخدمات</a>
+        <a href="#about">نبذة عنّي</a>
         <a href="#packages">الباقات</a>
         <a href="#work">أعمالنا</a>
         <a href="#contact">تواصل معنا</a>
@@ -204,11 +205,26 @@ function Process() {
   );
 }
 
+function AboutSection() {
+  return (
+    <section id="about" className="section about-section">
+      <div className="wrap about-layout">
+        <SectionHeading index="05" kicker="نبذة عنّي" title="خبرة تقنية، ورؤية إبداعية" text="أحوّل الفكرة إلى مخرج رقمي واضح يبدأ من احتياج العميل." />
+        <div className="about-copy">
+          <p>أنا خبير في الذكاء الاصطناعي والمونتاج، وأوظّف الأدوات الإبداعية لإنتاج محتوى وحلول رقمية تخدم فكرة المشروع. أبدأ بفهم ما يريده العميل والجمهور الذي يخاطبه، ثم أختار الأسلوب والأدوات المناسبة وأراجع التفاصيل بعناية. هدفي أن أقدّم نتيجة ترضي العميل وتقترب من تطلعاته.</p>
+          <div className="about-skills" aria-label="مجالات الخبرة"><span>الذكاء الاصطناعي</span><span>المونتاج وصناعة الفيديو</span><span>حلول رقمية مخصصة</span></div>
+          <a className="about-contact-link" href="#contact">تحدث معي عن فكرتك <ArrowUpLeft size={17} /></a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Products({ items }: { items: ProductItem[] }) {
   if (!items.length) return null;
   return (
     <section className="section products-section">
-      <div className="wrap"><SectionHeading index="05" kicker="كتالوج" title="منتجات وخدمات منشورة" text="تعرّف على التفاصيل ثم أرسل استفسارك مباشرة." />
+      <div className="wrap"><SectionHeading index="06" kicker="كتالوج" title="منتجات وخدمات منشورة" text="تعرّف على التفاصيل ثم أرسل استفسارك مباشرة." />
         <div className="products-grid">{items.map((item) => {
           const image = publicImageUrl(item.image_path);
           return <a className="product-card" href={`${import.meta.env.BASE_URL}product/${encodeURIComponent(item.slug)}`} key={item.id}>
@@ -238,11 +254,11 @@ function ContactSection() {
   return (
     <section id="contact" className="section contact-section">
       <div className="wrap contact-layout">
-        <div className="contact-copy"><SectionHeading index="06" kicker="ابدأ من هنا" title="لديك فكرة؟" text="أخبرنا عن نشاطك والخدمة التي تحتاجها. سننقل طلبك إلى واتساب برسالة جاهزة." light />
-          <div className="contact-direct"><p>تواصل مباشر</p><a href={siteConfig.contact.whatsappHref} target="_blank" rel="noreferrer"><MessageCircle size={18} /> +222 {siteConfig.contact.whatsappDisplay}</a><a href={`mailto:${siteConfig.contact.email}`}><span className="contact-email-icon">@</span>{siteConfig.contact.email}</a></div>
+          <div className="contact-copy"><SectionHeading index="07" kicker="ابدأ من هنا" title="لديك فكرة؟" text="أخبرنا عن نشاطك والخدمة التي تحتاجها. سننقل طلبك إلى واتساب برسالة جاهزة." light />
+          <div className="contact-direct"><p>تواصل مباشر</p><a href={siteConfig.contact.whatsappHref} target="_blank" rel="noreferrer"><MessageCircle size={18} /> واتساب الأعمال · +222 {siteConfig.contact.whatsappDisplay}</a><a href={`mailto:${siteConfig.contact.email}`}><Mail size={18} />{siteConfig.contact.email}</a></div>
         </div>
         <form className="request-form" onSubmit={submit}>
-          <div className="form-title"><span>نموذج طلب خدمة</span><span>06 / 06</span></div>
+          <div className="form-title"><span>نموذج طلب خدمة</span><span>07 / 07</span></div>
           <label>الاسم<input name="name" autoComplete="name" placeholder="الاسم الكامل" required /></label>
           <label>نوع النشاط<input name="activity" placeholder="مثال: متجر، مطعم، مشروع ناشئ" required /></label>
           <label>الخدمة المطلوبة<select value={selectedService} onChange={(event) => setSelectedService(event.target.value)} required><option value="" disabled>اختر الخدمة</option>{serviceOptions.map((service) => <option key={service.id} value={service.label}>{service.label}</option>)}</select></label>
@@ -257,11 +273,12 @@ function ContactSection() {
 
 function Footer() {
   const socialIcons = { facebook: Facebook, instagram: Instagram, tiktok: Music2, linkedin: Linkedin, telegram: Send, pinterest: Pin } as const;
+  const socialIconFiles = { tiktok: `${import.meta.env.BASE_URL}icons/tiktok.svg`, pinterest: `${import.meta.env.BASE_URL}icons/pinterest.svg` } as const;
   return (
     <footer className="site-footer"><div className="wrap footer-top">
       <div className="footer-brand"><a className="wordmark" href="#home"><img className="brand-logo" src={siteConfig.brand.logoPath} alt="" /><span className="wordmark-text"><span className="wordmark-ar">إعلانك</span><span className="wordmark-en">I3LANAK <i>MARKETING</i></span></span></a><p>نصنع حضورك الرقمي.</p></div>
       <div className="footer-links"><h3>تواصل</h3><a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a><a href={siteConfig.contact.whatsappHref} target="_blank" rel="noreferrer">+222 {siteConfig.contact.whatsappDisplay} · واتساب</a></div>
-      <div className="footer-links"><h3>تابعنا</h3><div className="social-list">{siteConfig.socials.map((social) => { const Icon = socialIcons[social.key]; return social.href ? <a key={social.key} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name} title={social.name}><Icon size={19} aria-hidden="true" /><span>{social.name}</span></a> : null; })}<a href={`mailto:${siteConfig.contact.email}`} aria-label="البريد الإلكتروني" title="البريد الإلكتروني"><Mail size={19} /><span>البريد</span></a><a href={siteConfig.contact.whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="واتساب" title="واتساب"><MessageCircle size={19} /><span>واتساب</span></a></div></div>
+      <div className="footer-links footer-social"><h3>تابعنا</h3><div className="social-list">{siteConfig.socials.map((social) => { const Icon = socialIcons[social.key]; const iconFile = social.key === "tiktok" ? socialIconFiles.tiktok : social.key === "pinterest" ? socialIconFiles.pinterest : null; return social.href ? <a key={social.key} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name} title={social.name}>{iconFile ? <img className="social-brand-icon" src={iconFile} alt="" aria-hidden="true" /> : <Icon size={21} aria-hidden="true" />}<span>{social.name}</span></a> : null; })}</div></div>
     </div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} إعلانك | I3LANAK Marketing</span><a href="#home">العودة إلى الأعلى <ArrowUpLeft size={14} /></a></div></footer>
   );
 }
@@ -286,5 +303,5 @@ export default function Home() {
     });
     return () => { alive = false; };
   }, []);
-  return <main dir="rtl"><Hero /><Services /><Packages items={packages} loading={catalogLoading} /><WorkSection items={work} loading={catalogLoading} /><Process /><Products items={products} /><ContactSection /><Footer /></main>;
+  return <main dir="rtl"><Hero /><Services /><Packages items={packages} loading={catalogLoading} /><WorkSection items={work} loading={catalogLoading} /><Process /><AboutSection /><Products items={products} /><ContactSection /><Footer /></main>;
 }
